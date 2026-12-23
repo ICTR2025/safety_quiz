@@ -70,6 +70,8 @@ async function http(path,body,bearer){
   if(j&&j.code==="PGRST202")m="퀴즈용 데이터베이스가 아직 설치되지 않았습니다. setup.sql을 Supabase에서 실행하세요.";
   var er=new Error(m);er.status=r.status;er.net=r.status>=500||r.status===429;throw er}
  return j}
+function P1(n){return(n>0?"+":n<0?"\u2212":"")+Math.abs(n)}
+function PT(n){return(n<0?"\u2212":"")+Math.abs(n)+"점"}
 var deadline=0,limitS=1;
 function setTimer(s){deadline=Date.now()+(s.left_ms||0);limitS=s.limit||1}
 function hatch(size){return '<div class="hatch" id="hatch" style="--s:'+size+'px" role="timer"><i></i><b id="sec">–</b></div>'}
@@ -103,13 +105,13 @@ function choices(){var s=S,rev=s.status==="reveal";return s.q.c.map(function(c,i
   return'<button type="button" class="'+k+'" data-i="'+i+'"'+(rev?" disabled style=\"opacity:1\"":' aria-pressed="'+(i===mine)+'"')+'><span class="n">'+(i+1)+'</span><span>'+esc(c)+(t?"<small>"+t+"</small>":"")+'</span></button>'}).join("")}
 function draw(){var s=S;
  put("top","<span>"+esc(s.name)+(s.team?" ("+esc(s.team)+")":"")+"</span><span class=num>"+(s.status==="question"||s.status==="reveal"?(s.q_idx+1)+" / "+s.total+"번 문제":"")+"</span>");
- if(s.status==="lobby")put("v",'<h1>입장했습니다</h1><p>강사가 시작하면 문제가 나타납니다. 이 화면을 그대로 켜 두세요.</p><p class="mu" style="margin-top:20px">지금까지 <b class="num">'+s.n+'명</b>이 들어왔습니다.</p>');
+ if(s.status==="lobby")put("v",'<h1>입장했습니다</h1><p>강사가 시작하면 문제가 나타납니다. 이 화면을 그대로 켜 두세요.</p><p class="mu" style="margin-top:20px">지금까지 <b class="num">'+s.n+'명</b>이 들어왔습니다.</p><h2 style="margin-top:28px">점수</h2><p>맞히면 +20점, 틀리거나 답을 안 내면 \u221210점입니다. 정답을 가장 먼저 맞히면 10점, 2~5등으로 맞히면 5점을 더 받습니다.</p>');
  else if(s.status==="question"){
   put("v",'<div class="qh">'+hatch(72)+'<p id="hint" class="mu"></p></div>'+(s.q.scene?'<p class="scene" style="margin-bottom:16px">'+esc(s.q.scene)+'</p>':'')+'<h2>'+esc(s.q.q)+'</h2><div id="cs" style="margin-top:16px"></div>');
   put("cs",choices());$("hint").textContent=mine===null?"답을 하나 고르세요.":"답을 보냈습니다. 시간 안에는 바꿀 수 있습니다.";tick()}
  else if(s.status==="reveal"){var o=mine===null?"none":mine===s.q.a?"o":"x";
-  put("v",'<div class="verdict '+o+'"><b>'+(o==="o"?"정답입니다":o==="x"?"아쉽게 틀렸습니다":"답을 보내지 않았습니다")+'</b>지금까지 '+s.asked+'문제 중 '+s.correct+'개 맞힘, '+s.n+'명 중 '+s.rk+'위</div><h2>'+esc(s.q.q)+'</h2>'+choices()+(s.q.ex?'<p class="ex"><b>해설</b><br>'+esc(s.q.ex)+'</p>':'')+'<p class="mu sm" style="margin-top:18px">강사가 넘기면 다음 문제가 나옵니다.</p>')}
- else put("v",'<h1>수고하셨습니다</h1><div class="score"><div class="p num">'+(s.asked?Math.round(100*s.correct/s.asked):0)+'점</div><p>'+s.asked+'문제 중 '+s.correct+'개 맞힘, '+s.n+'명 중 '+s.rk+'위</p></div>'+(s.review.length?'<h2>문제 다시 보기</h2>'+s.review.map(function(q,i){var ok=q.mine===q.a;return'<div class="rv"><span class="tag '+(ok?"o":"x")+'">'+(ok?"맞힘":q.mine==null?"답 없음":"틀림")+'</span><h3>'+(i+1)+". "+esc(q.q)+'</h3><p>정답: <b>'+esc(q.c[q.a])+'</b></p>'+(!ok&&q.mine!=null?'<p class="mu">내 답: '+esc(q.c[q.mine])+'</p>':'')+(q.ex?'<p class="sm" style="margin-top:6px">'+esc(q.ex)+'</p>':'')+'</div>'}).join(""):''))}
+  put("v",'<div class="verdict '+o+'"><b>'+(o==="o"?"정답입니다":o==="x"?"아쉽게 틀렸습니다":"답을 보내지 않았습니다")+'</b>이번 문제 '+P1(s.gain)+'점'+(s.gain===30?" (1등으로 맞힘)":s.gain===25?" (2~5등으로 맞힘)":"")+'<br>현재 '+PT(s.pts)+', '+s.n+'명 중 '+s.rk+'위</div><h2>'+esc(s.q.q)+'</h2>'+choices()+(s.q.ex?'<p class="ex"><b>해설</b><br>'+esc(s.q.ex)+'</p>':'')+'<p class="mu sm" style="margin-top:18px">강사가 넘기면 다음 문제가 나옵니다.</p>')}
+ else put("v",'<h1>수고하셨습니다</h1><div class="score"><div class="p num">'+PT(s.pts)+'</div><p>'+s.asked+'문제 중 '+s.correct+'개 맞힘, '+s.n+'명 중 '+s.rk+'위</p></div>'+(s.review.length?'<h2>문제 다시 보기</h2>'+s.review.map(function(q,i){var ok=q.mine===q.a;return'<div class="rv"><span class="tag '+(ok?"o":"x")+'">'+(ok?"맞힘":q.mine==null?"답 없음":"틀림")+'</span><h3>'+(i+1)+". "+esc(q.q)+'</h3><p>정답: <b>'+esc(q.c[q.a])+'</b></p>'+(!ok&&q.mine!=null?'<p class="mu">내 답: '+esc(q.c[q.mine])+'</p>':'')+(q.ex?'<p class="sm" style="margin-top:6px">'+esc(q.ex)+'</p>':'')+'</div>'}).join(""):''))}
 $("v").addEventListener("click",async function(e){var b=e.target.closest(".ch");if(!b||!S||S.status!=="question"||busy)return;var i=+b.dataset.i,old=mine;if(i===mine)return;
  if(Date.now()>deadline+1200){$("hint").textContent="시간이 끝났습니다.";return}
  busy=true;mine=i;put("cs",choices());$("hint").textContent="보내는 중입니다.";

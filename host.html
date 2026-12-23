@@ -56,7 +56,10 @@ details{border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;margi
 .pick ol{margin:0;padding-left:1.6em}.pick li{padding:8px 0;border-bottom:1px solid var(--line)}.mv{display:block}.mv button{padding:2px 8px 2px 0;font-size:15px}
 .lob{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
 .qr{background:#fff;padding:18px;border-radius:14px;width:min(46vh,430px)}.qr svg{display:block;width:100%;height:auto}
-.lob h2{font-size:38px}.code{font-size:88px;font-weight:800;letter-spacing:.06em;line-height:1.15}
+.lob h2{font-size:34px}.code{font-size:72px;font-weight:800;letter-spacing:.06em;line-height:1.15}
+.up{color:var(--ok)}.dn{color:var(--no)}
+.rule{margin-top:14px;max-width:520px;background:#fff;border-radius:12px;border-collapse:separate;border-spacing:0;padding:4px 20px 8px}.rule caption{text-align:left;font-size:22px;font-weight:800;padding-bottom:8px}
+.rule th{font-size:22px;color:var(--ink);padding:9px 0}.rule td{font-size:24px;font-weight:800;text-align:right;white-space:nowrap;padding:9px 0}.rule tr:last-child>*{border-bottom:0}
 .url{font-size:19px;word-break:break-all}
 .names{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-weight:600}
 .qh{display:flex;gap:30px;align-items:center;margin:6px 8px 26px}
@@ -2399,6 +2402,8 @@ async function http(path,body,bearer){
   if(j&&j.code==="PGRST202")m="퀴즈용 데이터베이스가 아직 설치되지 않았습니다. setup.sql을 Supabase에서 실행하세요.";
   var er=new Error(m);er.status=r.status;er.net=r.status>=500||r.status===429;throw er}
  return j}
+function P1(n){return(n>0?"+":n<0?"\u2212":"")+Math.abs(n)}
+function PT(n){return(n<0?"\u2212":"")+Math.abs(n)+"점"}
 var deadline=0,limitS=1;
 function setTimer(s){deadline=Date.now()+(s.left_ms||0);limitS=s.limit||1}
 function hatch(size){return '<div class="hatch" id="hatch" style="--s:'+size+'px" role="timer"><i></i><b id="sec">–</b></div>'}
@@ -2437,9 +2442,9 @@ $("app").addEventListener("change",function(e){var t=e.target;if(!t.dataset||t.d
 var ST={lobby:"입장 대기 중",question:"진행 중",reveal:"진행 중",ended:"끝남"};
 async function home(){page('<div class="wrap"><p class="mu">불러오는 중입니다.</p></div>');var my=seq;
  try{H=await rpc("quiz_home")}catch(e){if(my===seq&&A)page('<div class="wrap"><h1>불러오지 못했습니다</h1><p class="err">'+esc(e.message)+'</p><button data-a="home">다시 시도</button></div>');return}
- if(my!==seq)return;var teams="귤현기지지원팀, 경정비팀, 중정비팀";try{teams=localStorage.getItem("qz_teams")||teams}catch(e){}
+ if(my!==seq)return;var teams="";try{teams=localStorage.getItem("qz_teams")||teams}catch(e){}
  page('<div class="wrap"><div class="row sp"><h1>안전교육 퀴즈</h1><button class="txt" data-a="logout">로그아웃</button></div>'
- +'<section class="card"><h2>새 교육 열기</h2><form id="fo"><div class="two"><label class="f">교육 이름<input id="ot" maxlength="60" placeholder="예: 1월 밀폐공간 교육"></label><label class="f">소속 목록<input id="om" value="'+esc(teams)+'"></label></div><p class="mu sm" style="margin-top:6px">소속은 쉼표로 구분합니다. 비워 두면 참가자가 이름만 입력합니다.</p><div class="two pick"><div><h3>문제 고르기</h3><div id="pl"></div></div><div><h3 id="ph"></h3><div id="po"></div></div></div><button class="pri" id="ob" style="margin-top:20px">교육 열고 QR 띄우기</button></form></section>'
+ +'<section class="card"><h2>새 교육 열기</h2><form id="fo"><div class="two"><label class="f">교육 이름<input id="ot" maxlength="60" placeholder="예: 1월 밀폐공간 교육"></label><label class="f">소속 목록 (선택)<input id="om" value="'+esc(teams)+'"></label></div><p class="mu sm" style="margin-top:6px">한 팀만 교육할 때는 비워 두세요. 여러 팀이면 쉼표로 구분해 적으면 참가자가 소속을 고릅니다.</p><div class="two pick"><div><h3>문제 고르기</h3><div id="pl"></div></div><div><h3 id="ph"></h3><div id="po"></div></div></div><button class="pri" id="ob" style="margin-top:20px">교육 열고 QR 띄우기</button></form></section>'
  +'<section class="card"><div class="row sp"><h2 style="margin:0">문제집</h2><button data-a="new">새 문제집 만들기</button></div><div style="margin-top:12px">'+(H.sets.map(function(s){return'<div class="li"><div><b>'+esc(s.title)+'</b><div class="mu sm">'+s.questions.length+'문제</div></div><div class="row"><button data-a="edit" data-id="'+s.id+'">문제 고치기</button><button class="txt" data-a="copy" data-id="'+s.id+'">복사</button><button class="txt bad" data-a="delset" data-id="'+s.id+'">삭제</button></div></div>'}).join("")||'<p class="mu">문제집이 없습니다. 새 문제집을 만드세요.</p>')+'</div></section>'
  +'<section class="card"><h2>교육 기록</h2>'+(H.sessions.map(function(s){return'<div class="li"><div><b>'+esc(s.title)+'</b><div class="mu sm">'+when(s.created_at)+', '+s.n+'명 참가, '+ST[s.status]+'</div></div><div class="row"><button data-a="open" data-id="'+s.id+'">'+(s.status==="ended"?"결과 보기":"이어서 진행")+'</button><button class="txt bad" data-a="dels" data-id="'+s.id+'">삭제</button></div></div>'}).join("")||'<p class="mu">아직 진행한 교육이 없습니다.</p>')+'</section></div>');
  drawPick();
@@ -2470,13 +2475,13 @@ async function pull(id){clearTimeout(timer);var my=seq;
  timer=setTimeout(function(){pull(id)},1300)}
 async function act(a,idx){if(acting||!L)return;acting=true;var id=L.id;await tryDo(function(){return rpc("quiz_control",{p_id:id,p_action:a,p_idx:idx==null?L.q_idx:idx})});acting=false;await pull(id)}
 setInterval(function(){if(L&&$("live")&&L.status==="question"&&Date.now()>deadline+700&&revealAt<Date.now()){revealAt=Date.now()+3000;act("reveal")}},300);
-function table(ps,total){var on=L.status==="question";return'<table><thead><tr><th>순위</th><th>이름</th><th class="num">맞힌 개수</th>'+(on?"<th>제출</th>":"")+'<th class="np"></th></tr></thead><tbody>'+ps.map(function(p){return'<tr'+(p.correct&&p.rk===1?' class="top"':'')+'><td class="num" style="text-align:left">'+(L.asked?p.rk:"")+'</td><td>'+esc(p.name)+(p.team?'<div class="mu sm">'+esc(p.team)+'</div>':'')+'</td><td class="num">'+p.correct+' / '+L.asked+'</td>'+(on?'<td>'+(L.q_idx in p.ans?"완료":'<span class="mu">대기</span>')+'</td>':'')+'<td class="np"><button class="txt bad sm" data-a="kick" data-id="'+p.id+'" data-n="'+esc(p.name)+'">빼기</button></td></tr>'}).join("")+'</tbody></table>'}
+function table(ps,total){var on=L.status==="question";return'<table><thead><tr><th>순위</th><th>이름</th><th class="num">점수</th>'+(on?"<th>제출</th>":"")+'<th class="np"></th></tr></thead><tbody>'+ps.map(function(p){return'<tr'+(L.asked&&p.rk===1?' class="top"':'')+'><td class="num" style="text-align:left">'+(L.asked?p.rk:"")+'</td><td>'+esc(p.name)+(p.team?'<div class="mu sm">'+esc(p.team)+'</div>':'')+'</td><td class="num"><b>'+PT(p.pts)+'</b>'+(L.status==="reveal"?'<div class="sm '+(p.gain>0?'up':p.gain<0?'dn':'mu')+'">'+P1(p.gain)+'</div>':'')+'</td>'+(on?'<td>'+(L.q_idx in p.ans?"완료":'<span class="mu">대기</span>')+'</td>':'')+'<td class="np"><button class="txt bad sm" data-a="kick" data-id="'+p.id+'" data-n="'+esc(p.name)+'">빼기</button></td></tr>'}).join("")+'</tbody></table>'}
 function drawLive(){var s=L,n=s.players.length,T=s.questions.length,q=s.questions[s.q_idx];
  put("lt",esc(s.title));
  put("lr",(s.status==="ended"?"":'<span class="num">입장 번호 <b>'+s.code+'</b></span><button data-a="full">전체 화면</button>')+(s.status==="lobby"||s.status==="ended"?"":'<button data-a="side">'+(hideRank?"순위 보이기":"순위 숨기기")+'</button>')+'<button data-a="gohome">처음으로</button>');
  $("mid").classList.toggle("solo",s.status==="lobby"||s.status==="ended"||hideRank);
  if(s.status==="lobby"){var u=joinUrl();
-  put("stage",'<div class="lob"><div class="qr" role="img" aria-label="참가용 QR 코드">'+qrSvg(u)+'</div><div><h2>휴대폰 카메라로 QR을 찍으세요</h2><p style="margin-top:22px">QR이 안 되면 아래 주소에서 입장 번호를 입력하세요.</p><p class="url">'+esc(u.split("?")[0])+'</p><p class="code num">'+s.code+'</p>'+(location.protocol==="file:"?'<p class="err">이 파일을 GitHub에 올린 주소로 열어야 QR이 작동합니다.</p>':'')+'</div></div><section><h2 class="num">참가자 '+n+'명</h2><div class="names">'+s.players.slice().sort(function(a,b){return a.name<b.name?-1:1}).map(function(p){return'<span>'+esc(p.name)+(p.team?' <span class="mu sm">'+esc(p.team)+'</span>':'')+'</span>'}).join("")+'</div></section>');
+  put("stage",'<div class="lob"><div class="qr" role="img" aria-label="참가용 QR 코드">'+qrSvg(u)+'</div><div><h2>휴대폰 카메라로 QR을 찍으세요</h2><p style="margin-top:12px">QR이 안 되면 아래 주소에서 입장 번호를 입력하세요.</p><p class="url">'+esc(u.split("?")[0])+'</p><p class="code num">'+s.code+'</p><table class="rule"><caption>점수 계산</caption><tr><th>맞히면</th><td class="up">+20점</td></tr><tr><th>틀리거나 답을 안 내면</th><td class="dn">\u221210점</td></tr><tr><th>정답을 1등으로 맞히면</th><td class="up">+10점 추가</td></tr><tr><th>정답을 2~5등으로 맞히면</th><td class="up">+5점 추가</td></tr></table>'+(location.protocol==="file:"?'<p class="err">이 파일을 GitHub에 올린 주소로 열어야 QR이 작동합니다.</p>':'')+'</div></div><section><h2 class="num">참가자 '+n+'명</h2><div class="names">'+s.players.slice().sort(function(a,b){return a.name<b.name?-1:1}).map(function(p){return'<span>'+esc(p.name)+(p.team?' <span class="mu sm">'+esc(p.team)+'</span>':'')+'</span>'}).join("")+'</div></section>');
   put("ctl",'<span class="mu">'+T+'문제가 준비되어 있습니다. 시작한 뒤에도 입장할 수 있습니다.</span><button class="pri" data-a="start"'+(n?"":" disabled")+'>퀴즈 시작</button>');return}
  if(s.status==="ended"){drawEnd();return}
  var ans=s.players.filter(function(p){return s.q_idx in p.ans}),rev=s.status==="reveal",cnt=q.c.map(function(_,i){return ans.filter(function(p){return p.ans[s.q_idx]===i}).length});
@@ -2485,17 +2490,15 @@ function drawLive(){var s=L,n=s.players.length,T=s.questions.length,q=s.question
  if($("cntp"))$("cntp").textContent=n+"명 중 "+ans.length+"명이 답을 보냈습니다.";
  put("side",'<h2>실시간 순위</h2>'+table(s.players));
  put("ctl",'<button class="txt bad" data-a="end">교육 끝내기</button>'+(rev?'<button class="pri" data-a="'+(s.q_idx+1<T?"next":"finish")+'">'+(s.q_idx+1<T?"다음 문제":"최종 결과 보기")+'</button>':'<div class="row"><button data-a="extend">10초 더 주기</button><button class="pri" data-a="reveal">정답 공개</button></div>'));tick()}
-function pt(p){return L.asked?Math.round(100*p.correct/L.asked):0}
+function pt(p){return p.pts}
 function drawEnd(){var s=L,ps=s.players,qs=s.questions.slice(0,s.asked);
- var tm=s.teams.map(function(t){var x=ps.filter(function(p){return p.team===t});return{t:t,n:x.length,v:x.length?x.reduce(function(a,p){return a+pt(p)},0)/x.length:0}}).filter(function(x){return x.n}).sort(function(a,b){return b.v-a.v});
  var rate=qs.map(function(q,i){var ok=ps.filter(function(p){return p.ans[i]===q.a}).length;return{q:q.q,v:ps.length?100*ok/ps.length:0}});
  var bar=function(l,v,r){return'<tr><td>'+l+'</td><td><div class="b" style="width:'+v+'%"></div></td><td class="num">'+r+'</td></tr>'};
  var win=ps.filter(function(p){return p.correct>0&&p.rk<=3}).slice(0,3);
  put("stage",'<h1>최종 결과</h1><p class="mu">'+esc(s.title)+', '+when(s.created_at)+', '+ps.length+'명 참가, '+s.asked+'문제</p>'
- +(win.length?'<div class="pod">'+win.map(function(p){return'<div>'+p.rk+'위<b>'+esc(p.name)+'</b>'+esc(p.team)+' <span class="num">'+p.correct+'개 맞힘, '+pt(p)+'점</span></div>'}).join("")+'</div>':'<p style="margin-top:18px">맞힌 답이 아직 없습니다.</p>')
- +(tm.length>1?'<section><h2>소속별 평균 점수</h2><table class="bars">'+tm.map(function(x){return bar(esc(x.t)+' <span class="mu sm">'+x.n+'명</span>',x.v,x.v.toFixed(1)+"점")}).join("")+'</table></section>':'')
+ +(win.length?'<div class="pod">'+win.map(function(p){return'<div>'+p.rk+'위<b>'+esc(p.name)+'</b>'+esc(p.team)+' <span class="num">'+PT(p.pts)+', '+p.correct+'개 맞힘</span></div>'}).join("")+'</div>':'<p style="margin-top:18px">맞힌 답이 아직 없습니다.</p>')
  +(rate.length?'<section><h2>문제별 정답률</h2><p class="mu sm">정답률이 낮은 문제는 교육에서 한 번 더 설명하세요.</p><table class="bars">'+rate.map(function(x,i){return bar((i+1)+". "+esc(x.q),x.v,Math.round(x.v)+"%")}).join("")+'</table></section>':'')
- +'<section><h2>전체 순위</h2><p class="mu sm">맞힌 개수가 같으면 정답을 고르는 데 걸린 시간이 짧은 사람이 앞섭니다.</p><div class="scroll"><table><thead><tr><th>순위</th><th>이름</th><th>소속</th><th class="num">점수</th><th class="num">맞힌 개수</th><th class="num">걸린 시간</th>'+qs.map(function(_,i){return'<th>'+(i+1)+'</th>'}).join("")+'</tr></thead><tbody>'+ps.map(function(p){return'<tr'+(p.correct&&p.rk===1?' class="top"':'')+'><td>'+p.rk+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.team)+'</td><td class="num">'+pt(p)+'</td><td class="num">'+p.correct+' / '+s.asked+'</td><td class="num">'+(p.ms/1000).toFixed(1)+'초</td>'+qs.map(function(q,i){var o=mark(p,i);return'<td class="ox '+(o==="O"?"o":"x")+'">'+o+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div></section>');
+ +'<section><h2>전체 순위</h2><p class="mu sm">점수가 같으면 정답을 고르는 데 걸린 시간이 짧은 사람이 앞섭니다.</p><div class="scroll"><table><thead><tr><th>순위</th><th>이름</th>'+(s.teams.length?'<th>소속</th>':'')+'<th class="num">점수</th><th class="num">맞힌 개수</th><th class="num">걸린 시간</th>'+qs.map(function(_,i){return'<th>'+(i+1)+'</th>'}).join("")+'</tr></thead><tbody>'+ps.map(function(p){return'<tr'+(p.correct&&p.rk===1?' class="top"':'')+'><td>'+p.rk+'</td><td>'+esc(p.name)+'</td>'+(s.teams.length?'<td>'+esc(p.team)+'</td>':'')+'<td class="num"><b>'+PT(p.pts)+'</b></td><td class="num">'+p.correct+' / '+s.asked+'</td><td class="num">'+(p.ms/1000).toFixed(1)+'초</td>'+qs.map(function(q,i){var o=mark(p,i);return'<td class="ox '+(o==="O"?"o":"x")+'">'+o+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div></section>');
  put("ctl",'<button data-a="gohome">처음으로</button><div class="row"><button data-a="print">결과 인쇄</button><button class="pri" data-a="csv">엑셀용 파일(CSV) 받기</button></div>')}
 function mark(p,i){return i in p.ans?(p.ans[i]===L.questions[i].a?"O":"X"):"-"}
 function csv(){var s=L,qs=s.questions.slice(0,s.asked),c=function(v){v=String(v);if(/^[=+\-@\t]/.test(v)&&v!=="-")v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
