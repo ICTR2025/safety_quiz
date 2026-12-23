@@ -57,6 +57,7 @@ details{border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;margi
 .lob{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
 .qr{background:#fff;padding:18px;border-radius:14px;width:min(46vh,430px)}.qr svg{display:block;width:100%;height:auto}
 .lob h2{font-size:34px}.code{font-size:72px;font-weight:800;letter-spacing:.06em;line-height:1.15}
+#cntp{font-size:28px;font-weight:700;line-height:1.3}#cntp b{font-size:46px;font-weight:800}#cntp span{display:inline-block;margin-left:16px;background:var(--ok);color:#fff;border-radius:8px;padding:4px 14px;font-size:22px;vertical-align:6px}
 .up{color:var(--ok)}.dn{color:var(--no)}
 .rule{margin-top:14px;max-width:520px;background:#fff;border-radius:12px;border-collapse:separate;border-spacing:0;padding:4px 20px 8px}.rule caption{text-align:left;font-size:22px;font-weight:800;padding-bottom:8px}
 .rule th{font-size:22px;color:var(--ink);padding:9px 0}.rule td{font-size:24px;font-weight:800;text-align:right;white-space:nowrap;padding:9px 0}.rule tr:last-child>*{border-bottom:0}
@@ -2422,10 +2423,22 @@ var tt;function toast(m){$("toast").textContent=m;$("toast").hidden=false;clearT
 async function tryDo(f){try{return await f()}catch(e){toast(e.message);return undefined}}
 function page(h){clearTimeout(timer);seq++;$("app")._h=null;put("app",h);window.scrollTo(0,0)}
 function when(s){var d=new Date(s);return d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+". "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+/* 자동 로그아웃: 조작이 없으면 30분, 교육 진행 화면에서는 3시간 */
+var lastAct=Date.now(),savedAct=0,warned=false;
+try{lastAct=+sessionStorage.getItem("qz_act")||lastAct}catch(e){}
+function active(){if(!A||idleOver())return;lastAct=Date.now();if(warned){warned=false;$("toast").hidden=true}if(lastAct-savedAct>5000){savedAct=lastAct;try{sessionStorage.setItem("qz_act",lastAct)}catch(e){}}}
+function idleLimit(){return($("live")?(!L||L.status!=="ended"):/^#s=/.test(location.hash)&&!$("app").innerHTML)?180*60000:30*60000}
+function idleOver(){return Date.now()-lastAct>=idleLimit()}
+function idleCheck(){if(!A)return;var left=lastAct+idleLimit()-Date.now();
+ if(left<=0)logout("오랫동안 조작이 없어 자동으로 로그아웃했습니다.");
+ else if(left<=60000&&!warned){warned=true;clearTimeout(tt);$("toast").textContent="1분 안에 자동으로 로그아웃됩니다. 계속 쓰려면 마우스를 움직이세요.";$("toast").hidden=false}}
+function logout(m){if(E&&$("eq"))readEd();http("/auth/v1/logout?scope=local",{},A.t).catch(function(){});saveA(null);warned=false;$("toast").hidden=true;if(document.fullscreenElement)document.exitFullscreen();login(m)}
+["pointerdown","pointermove","keydown","wheel","touchstart"].forEach(function(n){document.addEventListener(n,active,{passive:true,capture:true})});
+setInterval(idleCheck,5000);document.addEventListener("visibilitychange",idleCheck);
 /* 로그인 */
 function login(m){page('<div class="wrap" style="max-width:460px"><h1>안전교육 퀴즈 강사용</h1><p class="mu" style="margin-top:6px">Supabase에 만든 강사 계정으로 로그인하세요.</p><form id="fl"><label class="f">이메일<input id="em" type="email" autocomplete="username" required></label><label class="f">비밀번호<input id="pw" type="password" autocomplete="current-password" required></label><button class="pri" style="width:100%;margin-top:22px">로그인</button><p class="err" id="le" role="alert">'+esc(m||"")+'</p></form></div>');
  $("fl").onsubmit=async function(e){e.preventDefault();$("le").textContent="로그인하는 중입니다.";
-  try{if(CFERR){$("le").textContent=CFERR;return}saveA(await http("/auth/v1/token?grant_type=password",{email:$("em").value.trim(),password:$("pw").value}));route()}
+  try{if(CFERR){$("le").textContent=CFERR;return}saveA(await http("/auth/v1/token?grant_type=password",{email:$("em").value.trim(),password:$("pw").value}));lastAct=Date.now();active();if(E){drawEd();toast("작성하던 문제를 다시 열었습니다. 저장을 눌러 주세요.")}else route()}
   catch(x){$("le").textContent=x.net?x.message:"이메일 또는 비밀번호가 올바르지 않습니다."}}}
 function route(){if(!A)return login(CFERR);var m=location.hash.match(/^#s=([0-9a-f-]{36})$/);if(m)live(m[1]);else home()}
 window.addEventListener("hashchange",route);
@@ -2485,9 +2498,9 @@ function drawLive(){var s=L,n=s.players.length,T=s.questions.length,q=s.question
   put("ctl",'<span class="mu">'+T+'문제가 준비되어 있습니다. 시작한 뒤에도 입장할 수 있습니다.</span><button class="pri" data-a="start"'+(n?"":" disabled")+'>퀴즈 시작</button>');return}
  if(s.status==="ended"){drawEnd();return}
  var ans=s.players.filter(function(p){return s.q_idx in p.ans}),rev=s.status==="reveal",cnt=q.c.map(function(_,i){return ans.filter(function(p){return p.ans[s.q_idx]===i}).length});
- put("stage",(rev?'':'<div class="qh">'+hatch(120)+'<div><p style="font-size:22px;font-weight:700" class="num">'+(s.q_idx+1)+' / '+T+'번 문제</p><p style="font-size:22px" id="cntp"></p></div></div>')
+ put("stage",(rev?'':'<div class="qh">'+hatch(120)+'<div><p style="font-size:22px;font-weight:700" class="num">'+(s.q_idx+1)+' / '+T+'번 문제</p><p id="cntp"></p></div></div>')
   +(q.scene?'<p class="scene" style="margin-bottom:20px">'+esc(q.scene)+'</p>':'')+'<p class="q">'+esc(q.q)+'</p><div class="cs">'+q.c.map(function(c,i){return'<div class="c'+(rev&&i===q.a?" right":"")+'">'+(rev?'<span class="fill" style="width:'+(ans.length?100*cnt[i]/ans.length:0)+'%"></span>':'')+'<span class="n">'+(i+1)+'</span><span>'+esc(c)+'</span>'+(rev?'<span class="k num">'+(i===q.a?"정답 ":"")+cnt[i]+'명</span>':'')+'</div>'}).join("")+'</div>'+(rev&&q.ex?'<p class="ex">'+esc(q.ex)+'</p>':''));
- if($("cntp"))$("cntp").textContent=n+"명 중 "+ans.length+"명이 답을 보냈습니다.";
+ var all=n>0&&ans.length===n;if($("cntp")){put("cntp",'제출 <b class="num">'+ans.length+'</b> / '+n+'명'+(all?'<span>모두 제출했습니다</span>':''));$("cntp").className=all?"all":""}
  put("side",'<h2>실시간 순위</h2>'+table(s.players));
  put("ctl",'<button class="txt bad" data-a="end">교육 끝내기</button>'+(rev?'<button class="pri" data-a="'+(s.q_idx+1<T?"next":"finish")+'">'+(s.q_idx+1<T?"다음 문제":"최종 결과 보기")+'</button>':'<div class="row"><button data-a="extend">10초 더 주기</button><button class="pri" data-a="reveal">정답 공개</button></div>'));tick()}
 function pt(p){return p.pts}
@@ -2506,7 +2519,7 @@ function csv(){var s=L,qs=s.questions.slice(0,s.asked),c=function(v){v=String(v)
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(function(r){return r.map(c).join(",")}).join("\r\n")],{type:"text/csv"}));var d=new Date(s.created_at);a.download="퀴즈결과_"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"_"+s.code+".csv";a.click()}
 function goHome(){if(location.hash){history.pushState(null,"",location.pathname+location.search)}home()}
 $("app").addEventListener("click",async function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled)return;var a=b.dataset.a,id=b.dataset.id,find=function(){return H.sets.find(function(x){return x.id===id})};
- if(a==="logout"){http("/auth/v1/logout?scope=local",{},A.t).catch(function(){});saveA(null);login()}
+ if(a==="logout")logout()
  else if(a==="home")home();else if(a==="gohome")goHome();
  else if(a==="open")location.hash="s="+id;
  else if(a==="pall"){var s=find(),on=s.questions.every(function(_,i){return P.some(function(p){return p[0]===id&&p[1]===i})});if(on)P=P.filter(function(p){return p[0]!==id});else s.questions.forEach(function(_,i){if(!P.some(function(p){return p[0]===id&&p[1]===i}))P.push([id,i])});drawPick()}
@@ -2526,5 +2539,5 @@ $("app").addEventListener("click",async function(e){var b=e.target.closest("[dat
  else if(a==="side"){hideRank=!hideRank;drawLive()}
  else if(a==="full"){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){})}
  else if(a==="print")window.print();else if(a==="csv")csv()});
-route();
+if(A&&idleOver())logout("오랫동안 조작이 없어 자동으로 로그아웃했습니다.");else route();
 </script></body></html>
