@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>안전교육 퀴즈 참가</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>:root{--ink:#10263B;--deep:#17405F;--sky:#CFE8F5;--bg:#EDF2F5;--card:#fff;--mu:#526575;--line:#CBD6DE;--yel:#FFC61A;--ok:#17734A;--okbg:#DDF1E5;--no:#B8322A;--nobg:#F9E1DE}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-size:17px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.3;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 18px;font-weight:700;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+@media (hover:hover){button:not(.ch):not(.pri):not(.txt):hover{box-shadow:inset 0 0 0 1.5px var(--deep)}}
+button.pri{background:var(--yel);box-shadow:none}
+button.pri:hover{background:#F2B800}
+button.txt{background:none;box-shadow:none;padding:6px 8px;font-weight:600;color:var(--deep);text-decoration:underline;text-underline-offset:3px}
+button.bad{color:var(--no)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #2A7DB5;outline-offset:2px}
+input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;background:#fff}
+label.f{display:block;margin-top:16px;font-weight:700}
+label.f>input,label.f>select,label.f>textarea{margin-top:6px;font-weight:400}
+.mu{color:var(--mu)}
+.sm{font-size:15px}
+.err{color:var(--no);font-weight:700;min-height:1.55em}
+.num{font-variant-numeric:tabular-nums}
+.hatch{--p:1;--s:84px;width:var(--s);height:var(--s);border-radius:50%;background:var(--ink);display:grid;place-items:center;position:relative;flex:none;box-shadow:0 0 0 5px #8FA3B2,0 0 0 7px var(--ink)}
+.hatch i{position:absolute;inset:0;border-radius:50%;background:var(--sky);transform:scale(var(--p));transition:transform .25s linear}
+.hatch b{position:relative;font-size:calc(var(--s)*.4);font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);background:#fff;border-radius:99px;padding:.12em .3em}
+.hatch.low i{background:#F3B1AB}
+@media (prefers-reduced-motion:reduce){.hatch i{transition:none}}
+.scene{border-left:6px solid var(--yel);padding:4px 0 4px 14px}
+
+main{max-width:520px;margin:0 auto;padding:20px 18px 48px}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--mu);padding-bottom:14px}
+h1{font-size:27px}h2{font-size:23px}
+.big{width:100%;padding:15px;font-size:19px;margin-top:22px}
+#code{font-size:30px;letter-spacing:.2em;text-align:center;font-weight:700}
+.qh{display:flex;gap:18px;align-items:center;margin:4px 6px 20px}
+.ch{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:15px 14px;margin-top:10px;font-weight:600;font-size:18px;line-height:1.45;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.ch .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-size:16px;font-weight:800;line-height:1}
+.ch.sel{background:var(--ink);color:#fff;box-shadow:none}.ch.sel .n{background:var(--yel);color:var(--ink)}
+.ch.right{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}.ch.wrong{background:var(--nobg);box-shadow:inset 0 0 0 2px var(--no)}
+.ch small{display:block;font-size:14px;font-weight:700}
+.verdict{border-radius:12px;padding:18px;color:#fff;margin-bottom:18px}
+.verdict.o{background:var(--ok)}.verdict.x{background:var(--no)}.verdict.none{background:var(--mu)}
+.verdict b{font-size:26px;display:block;line-height:1.3}
+.ex{margin-top:18px}
+.score{background:var(--ink);color:#fff;border-radius:14px;padding:24px 20px;margin:16px 0 26px}
+.score .p{font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-.03em}
+.rv{border-top:1.5px solid var(--line);padding:16px 0}
+.rv h3{font-size:18px}
+.tag{font-weight:800}.tag.o{color:var(--ok)}.tag.x{color:var(--no)}
+#net{position:fixed;left:0;right:0;bottom:0;background:var(--no);color:#fff;text-align:center;padding:10px;font-weight:700}
+</style></head><body><main><div class="top" id="top"></div><div id="v" aria-live="polite"></div></main><div id="net" hidden>연결이 끊겼습니다. 다시 연결하는 중입니다.</div>
+<script src="config.js"></script>
+<script>var CF=window.QUIZ_CONFIG||{},SB_URL=String(CF.url||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,""),SB_KEY=String(CF.key||"").trim();
+var CFERR=!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SB_URL)?"config.js에 Supabase 주소(Project URL)를 넣어 주세요.":/^sb_secret/.test(SB_KEY)?"config.js에 비밀 키(sb_secret)가 들어 있습니다. 지우고 공개용 키(sb_publishable)를 넣어 주세요.":!/^(sb_publishable_|eyJ)/.test(SB_KEY)?"config.js에 공개용 키(Publishable key)를 넣어 주세요.":"";
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function put(id,h){var e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}}
+async function http(path,body,bearer){
+ if(CFERR)throw new Error(CFERR);
+ var h={"Content-Type":"application/json",apikey:SB_KEY};if(bearer)h.Authorization="Bearer "+bearer;
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},10000),r,j=null;
+ try{r=await fetch(SB_URL+path,{method:"POST",headers:h,body:JSON.stringify(body||{}),signal:c.signal});var x=await r.text();try{j=x?JSON.parse(x):null}catch(e){}}
+ catch(e){var n=new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.");n.net=true;throw n}
+ finally{clearTimeout(t)}
+ if(!r.ok){var m=j&&(j.message||j.msg||j.error_description)||("오류 "+r.status);
+  if(j&&j.code==="PGRST202")m="퀴즈용 데이터베이스가 아직 설치되지 않았습니다. setup.sql을 Supabase에서 실행하세요.";
+  var er=new Error(m);er.status=r.status;er.net=r.status>=500||r.status===429;throw er}
+ return j}
+var deadline=0,limitS=1;
+function setTimer(s){deadline=Date.now()+(s.left_ms||0);limitS=s.limit||1}
+function hatch(size){return '<div class="hatch" id="hatch" style="--s:'+size+'px" role="timer"><i></i><b id="sec">–</b></div>'}
+function tick(){var h=$("hatch");if(!h)return;var l=Math.max(0,deadline-Date.now()),s=Math.ceil(l/1000);h.style.setProperty("--p",Math.min(1,l/(limitS*1000)).toFixed(3));if($("sec").textContent!==String(s))$("sec").textContent=s;h.classList.toggle("low",s<=5)}
+setInterval(tick,200);
+
+var code=(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,"").slice(0,6),token=null,S=null,mine=null,busy=false,fails=0,timer=null;
+var mem={};function sget(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}function sset(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){mem[k]=v}}
+function askCode(m){put("top","");put("v",'<h1>안전교육 퀴즈</h1><p class="mu">강사 화면에 보이는 숫자 6자리를 입력하세요.</p><form id="fc"><label class="f">입장 번호<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" required value="'+esc(code)+'"></label><button class="pri big">다음</button><p class="err" role="alert">'+esc(m||"")+'</p></form>');
+ $("fc").onsubmit=function(e){e.preventDefault();code=$("code").value.replace(/\D/g,"");history.replaceState(null,"","?c="+code);enter()}}
+async function enter(){
+ if(code.length!==6)return askCode(code?"숫자 6자리를 모두 입력하세요.":"");
+ token=sget("qz_"+code);if(token){poll();return}
+ var i;try{i=await http("/rest/v1/rpc/quiz_info",{p_code:code})}catch(e){return askCode(e.message)}
+ if(!i)return askCode("진행 중인 교육을 찾을 수 없습니다. 입장 번호를 확인하세요.");
+ var last=sget("qz_team");
+ put("top","");put("v",'<h1>'+esc(i.title)+'</h1><p class="mu">이름을 입력하면 바로 참가합니다.</p><form id="fj">'+(i.teams.length?'<label class="f">소속<select id="team" required><option value="">선택하세요</option>'+i.teams.map(function(t){return'<option'+(t===last?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></label>':'')+'<label class="f">이름<input id="name" maxlength="20" autocomplete="name" required value="'+esc(sget("qz_name")||"")+'"></label><button class="pri big" id="go">참가하기</button><p class="err" id="je" role="alert"></p></form><p class="mu sm">이름, 소속, 퀴즈 결과는 교육 결과 확인을 위해 저장되고 강사가 볼 수 있습니다. 순위 화면에 이름이 나올 수 있습니다.</p>');
+ $("fj").onsubmit=async function(e){e.preventDefault();$("go").disabled=true;$("je").textContent="";var n=$("name").value.trim(),t=$("team")?$("team").value:"";
+  try{var r=await http("/rest/v1/rpc/quiz_join",{p_code:code,p_name:n,p_team:t});token=r.token;sset("qz_"+code,token);sset("qz_name",n);sset("qz_team",t);poll()}
+  catch(x){$("je").textContent=x.message;$("go").disabled=false}}}
+async function poll(){
+ clearTimeout(timer);
+ try{var s=await http("/rest/v1/rpc/quiz_state",{p_token:token});fails=0;$("net").hidden=true;
+  if(s.status==="gone"){sset("qz_"+code,null);token=null;return askCode("참가 기록이 없습니다. 강사에게 확인한 뒤 다시 입장하세요.")}
+  if(!busy){S=s;mine=s.mine==null?null:s.mine;if(s.status==="question")setTimer(s);draw()}
+ }catch(e){fails++;if(fails>=2){$("net").hidden=false}}
+ if(S&&S.status==="ended")return;
+ timer=setTimeout(poll,Math.min(8000,(document.hidden?4000:1400)+Math.random()*300+fails*1000))}
+function choices(){var s=S,rev=s.status==="reveal";return s.q.c.map(function(c,i){var k="ch",t="";
+  if(rev){if(i===s.q.a){k+=" right";t="정답"+(i===mine?" (내가 고른 답)":"")}else if(i===mine){k+=" wrong";t="내가 고른 답"}}else if(i===mine)k+=" sel";
+  return'<button type="button" class="'+k+'" data-i="'+i+'"'+(rev?" disabled style=\"opacity:1\"":' aria-pressed="'+(i===mine)+'"')+'><span class="n">'+(i+1)+'</span><span>'+esc(c)+(t?"<small>"+t+"</small>":"")+'</span></button>'}).join("")}
+function draw(){var s=S;
+ put("top","<span>"+esc(s.name)+(s.team?" ("+esc(s.team)+")":"")+"</span><span class=num>"+(s.status==="question"||s.status==="reveal"?(s.q_idx+1)+" / "+s.total+"번 문제":"")+"</span>");
+ if(s.status==="lobby")put("v",'<h1>입장했습니다</h1><p>강사가 시작하면 문제가 나타납니다. 이 화면을 그대로 켜 두세요.</p><p class="mu" style="margin-top:20px">지금까지 <b class="num">'+s.n+'명</b>이 들어왔습니다.</p>');
+ else if(s.status==="question"){
+  put("v",'<div class="qh">'+hatch(72)+'<p id="hint" class="mu"></p></div>'+(s.q.scene?'<p class="scene" style="margin-bottom:16px">'+esc(s.q.scene)+'</p>':'')+'<h2>'+esc(s.q.q)+'</h2><div id="cs" style="margin-top:16px"></div>');
+  put("cs",choices());$("hint").textContent=mine===null?"답을 하나 고르세요.":"답을 보냈습니다. 시간 안에는 바꿀 수 있습니다.";tick()}
+ else if(s.status==="reveal"){var o=mine===null?"none":mine===s.q.a?"o":"x";
+  put("v",'<div class="verdict '+o+'"><b>'+(o==="o"?"정답입니다":o==="x"?"아쉽게 틀렸습니다":"답을 보내지 않았습니다")+'</b>지금까지 '+s.asked+'문제 중 '+s.correct+'개 맞힘, '+s.n+'명 중 '+s.rk+'위</div><h2>'+esc(s.q.q)+'</h2>'+choices()+(s.q.ex?'<p class="ex"><b>해설</b><br>'+esc(s.q.ex)+'</p>':'')+'<p class="mu sm" style="margin-top:18px">강사가 넘기면 다음 문제가 나옵니다.</p>')}
+ else put("v",'<h1>수고하셨습니다</h1><div class="score"><div class="p num">'+(s.asked?Math.round(100*s.correct/s.asked):0)+'점</div><p>'+s.asked+'문제 중 '+s.correct+'개 맞힘, '+s.n+'명 중 '+s.rk+'위</p></div>'+(s.review.length?'<h2>문제 다시 보기</h2>'+s.review.map(function(q,i){var ok=q.mine===q.a;return'<div class="rv"><span class="tag '+(ok?"o":"x")+'">'+(ok?"맞힘":q.mine==null?"답 없음":"틀림")+'</span><h3>'+(i+1)+". "+esc(q.q)+'</h3><p>정답: <b>'+esc(q.c[q.a])+'</b></p>'+(!ok&&q.mine!=null?'<p class="mu">내 답: '+esc(q.c[q.mine])+'</p>':'')+(q.ex?'<p class="sm" style="margin-top:6px">'+esc(q.ex)+'</p>':'')+'</div>'}).join(""):''))}
+$("v").addEventListener("click",async function(e){var b=e.target.closest(".ch");if(!b||!S||S.status!=="question"||busy)return;var i=+b.dataset.i,old=mine;if(i===mine)return;
+ if(Date.now()>deadline+1200){$("hint").textContent="시간이 끝났습니다.";return}
+ busy=true;mine=i;put("cs",choices());$("hint").textContent="보내는 중입니다.";
+ try{await http("/rest/v1/rpc/quiz_answer",{p_token:token,p_idx:S.q_idx,p_choice:i});$("hint").textContent="답을 보냈습니다. 시간 안에는 바꿀 수 있습니다."}
+ catch(x){mine=old;put("cs",choices());$("hint").textContent=x.net?"답을 보내지 못했습니다. 다시 눌러 주세요.":x.message}
+ busy=false});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&token&&!(S&&S.status==="ended"))poll()});
+enter();
+</script></body></html>
